@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gaming Demo Panel</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #0b0c10;
+      color: white;
+      text-align: center;
+    }
+    header {
+      background: #1f2833;
+      padding: 15px;
+      font-size: 20px;
+    }
+    .balance {
+      background: #45a29e;
+      padding: 10px;
+      font-weight: bold;
+      border-radius: 5px;
+      display: inline-block;
+      margin: 10px;
+    }
+    nav {
+      display: flex;
+      justify-content: center;
+      background: #1f2833;
+      padding: 10px 0;
+      gap: 10px;
+    }
+    nav button {
+      background: #66fcf1;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    nav button:hover {
+      background: #45a29e;
+    }
+    section {
+      padding: 20px;
+    }
+    img.qr {
+      width: 300px;
+      height: 300px;
+      border-radius: 10px;
+    }
+    .note {
+      margin-top: 10px;
+      color: #ff6b6b;
+    }
+    .telegram {
+      position: fixed;
+      bottom: 10px;
+      width: 100%;
+      text-align: center;
+      font-weight: bold;
+    }
+    a {
+      color: #66fcf1;
+    }
+    input, button {
+      margin: 5px;
+      padding: 8px;
+      border-radius: 5px;
+      border: none;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <header>🎮 Gaming Demo Panel</header>
+
+  <div id="authSection">
+    <h2>Register / Login</h2>
+    <input type="text" id="username" placeholder="Enter username" /><br>
+    <button onclick="register()">Continue</button>
+  </div>
+
+  <div id="mainSection" class="hidden">
+    <div class="balance">Balance: ₹<span id="balance">0</span></div>
+    <nav>
+      <button onclick="showPage('home')">Home</button>
+      <button onclick="showPage('deposit')">Deposit</button>
+      <button onclick="showPage('withdraw')">Withdraw</button>
+      <button onclick="showPage('game')">Play Game</button>
+    </nav>
+
+    <section id="home">
+      <h2>Welcome to the Gaming Demo</h2>
+      <p>Deposit to unlock the game feature!</p>
+    </section>
+
+    <section id="deposit" class="hidden">
+      <h2>Deposit via QR</h2>
+      <img class="qr" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA..." alt="QR Code" />
+      <p class="note">📌 Minimum Deposit: ₹300</p>
+      <button onclick="fakeDeposit()">I've Deposited</button>
+    </section>
+
+    <section id="withdraw" class="hidden">
+      <h2>Withdraw Request</h2>
+      <input type="number" id="withdrawAmount" placeholder="Enter Amount" />
+      <button onclick="withdraw()">Send Request</button>
+      <p id="withdrawMsg"></p>
+    </section>
+
+    <section id="game" class="hidden">
+      <h2>🎲 Play Game</h2>
+      <p id="gameMsg">Please deposit first to play!</p>
+    </section>
+  </div>
+
+  <div class="telegram">
+    👉 <a href="https://t.me/Alldevlope21" target="_blank">Join Telegram for Predictions</a>
+  </div>
+
+  <script>
+    let balance = 0;
+    let deposited = false;
+
+    function register() {
+      const user = document.getElementById('username').value.trim();
+      if(user === "") { alert("Enter username"); return; }
+      localStorage.setItem("demoUser", user);
+      document.getElementById("authSection").classList.add("hidden");
+      document.getElementById("mainSection").classList.remove("hidden");
+      showPage('home');
+    }
+
+    function showPage(page) {
+      document.querySelectorAll("section").forEach(s => s.classList.add("hidden"));
+      document.getElementById(page).classList.remove("hidden");
+    }
+
+    function fakeDeposit() {
+      balance += 300;
+      deposited = true;
+      document.getElementById("balance").innerText = balance;
+      alert("Deposit successful! Game unlocked.");
+    }
+
+    function withdraw() {
+      if(!deposited) {
+        document.getElementById("withdrawMsg").innerText = "⚠️ Please deposit first!";
+        return;
+      }
+      const amt = parseInt(document.getElementById("withdrawAmount").value);
+      if(isNaN(amt) || amt <= 0) {
+        document.getElementById("withdrawMsg").innerText = "Enter valid amount.";
+        return;
+      }
+      if(amt > balance) {
+        document.getElementById("withdrawMsg").innerText = "Insufficient balance!";
+        return;
+      }
+      balance -= amt;
+      document.getElementById("balance").innerText = balance;
+      document.getElementById("withdrawMsg").innerText = "✅ Withdraw request sent!";
+    }
+
+    function unlockGame() {
+      if(deposited) {
+        document.getElementById("gameMsg").innerText = "🎮 Game Unlocked! Enjoy playing!";
+      }
+    }
+
+    document.querySelector("button[onclick='showPage(\"game\")']").addEventListener("click", unlockGame);
+  </script>
+</body>
+</html>
